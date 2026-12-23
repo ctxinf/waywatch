@@ -29,8 +29,8 @@ const Sample = struct {
     tasks: Num = null,
 };
 var path: [*:0]const u8 = "/sys/fs/cgroup/lxc.payload.waydroid";
-var interval: u32 = 2;
-var history: u32 = 3600;
+var interval: u32 = 15;
+var history: u32 = 86400;
 var ring: []Sample = undefined;
 var end: usize = 0;
 var mutex: c.pthread_mutex_t = std.mem.zeroes(c.pthread_mutex_t);
