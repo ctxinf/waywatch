@@ -1,0 +1,15 @@
+# Zig
+/.zig-cache/
+/zig-cache/
+/zig-out/
+/waywatch
+/waywatch.o
+
+# React / esbuild
+/node_modules/
+/dist/
+npm-debug.log*
+
+# Python smoke tests
+__pycache__/
+*.pyc
