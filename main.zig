@@ -134,7 +134,7 @@ fn snapshot() ![]u8 {
     defer alloc.free(copy);
     var first: usize = 0;
     while (first < len and copy[first].t < now(c.CLOCK_REALTIME) - @as(i64, history) * 1000) first += 1;
-    return std.json.Stringify.valueAlloc(alloc, .{ .interval = interval, .history = history, .samples = copy[first..] }, .{});
+    return std.json.Stringify.valueAlloc(alloc, .{ .cgroup = std.mem.span(path), .interval = interval, .history = history, .samples = copy[first..] }, .{});
 }
 fn send(fd: c_int, data: []const u8) bool {
     var rest = data;

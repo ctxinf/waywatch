@@ -427,7 +427,7 @@ function App() {
     )
   }
 
-  const { samples, interval, history } = data
+  const { cgroup, samples, interval, history } = data
   const latest = samples.at(-1) || {}
   const end = latest.t || Date.now()
   const span = Math.min(history, range < interval ? history : range)
@@ -650,13 +650,31 @@ function App() {
         <div className="topbar-inner">
           <div className="brand">
             <span className="brand-mark" aria-hidden="true">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="22 12 18 12 15 20 9 4 6 12 2 12" />
+              <svg width="26" height="26" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="ww-g" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#34d981" />
+                    <stop offset="100%" stopColor="#1fb56f" />
+                  </linearGradient>
+                  <linearGradient id="ww-o" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor="#ffb400" />
+                    <stop offset="100%" stopColor="#e86a17" />
+                  </linearGradient>
+                  <clipPath id="ww-c">
+                    <circle cx="32" cy="35" r="26" />
+                  </clipPath>
+                </defs>
+                <line x1="21" y1="14" x2="14" y2="4.5" stroke="#29c777" strokeWidth="4.2" strokeLinecap="round" />
+                <line x1="43" y1="14" x2="50" y2="4.5" stroke="#29c777" strokeWidth="4.2" strokeLinecap="round" />
+                <g clipPath="url(#ww-c)">
+                  <rect x="4" y="7" width="56" height="56" fill="url(#ww-o)" />
+                  <path d="M4 7H60V34Q32 39 4 34Z" fill="url(#ww-g)" />
+                  <polyline points="14,24 22,24 26,17 31,29 36,20 40,24 50,24" fill="none" stroke="#ffffff" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" opacity="0.95" />
+                  <path d="M11 33L18.5 54L24.5 54L32 42L39.5 54L45.5 54L53 33L46 34.2L41.5 46.5L34.5 36.2L29.5 36.2L22.5 46.5L18 34.2Z" fill="#ffffff" />
+                </g>
               </svg>
             </span>
             <span className="brand-name">Waywatch</span>
-            <span className="brand-sep">/</span>
-            <span className="brand-target mono">lxc.payload.waydroid</span>
           </div>
 
           <div className="topbar-right">
@@ -793,7 +811,7 @@ function App() {
         </div>
 
         <footer className="footer">
-          <span className="mono">lxc.payload.waydroid · 采样间隔 {durationLabel(interval)} · 保留 {durationLabel(history)}</span>
+          <span className="mono">{cgroup || '/sys/fs/cgroup/lxc.payload.waydroid'} · 采样间隔 {durationLabel(interval)} · 保留 {durationLabel(history)}</span>
           <span>CPU 100% = 1 核心 · I/O 汇总所有设备 · 缺失数据留空</span>
         </footer>
       </main>
