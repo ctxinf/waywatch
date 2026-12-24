@@ -2,6 +2,7 @@
   "name": "waywatch",
   "version": "0.1.0",
   "description": "Local resource monitor for a Waydroid container (cgroup v2)",
+  "license": "Apache-2.0",
   "private": true,
   "scripts": {
     "build": "esbuild app.jsx --bundle --minify --outfile=dist/app.js"
