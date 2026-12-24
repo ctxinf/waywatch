@@ -18,6 +18,17 @@ Waydroid 容器的本机资源监控：采样 cgroup v2，在浏览器里看 CPU
 间隔 1 到 86400 秒，保留时长至少一个间隔，环形缓冲最多 86401 个点。
 Ctrl+C 停止并清空历史，历史只在内存中。
 
+## Docker
+
+```sh
+docker run -d --name waywatch \
+  -p 127.0.0.1:28130:28130 \
+  -v /sys/fs/cgroup:/sys/fs/cgroup:ro \
+  ghcr.io/ctxinf/waywatch:latest
+```
+
+镜像内监听 0.0.0.0，靠上面的端口映射只暴露到宿主机回环；参数加在镜像名后，如 `--interval 5`。
+
 ## 构建
 
 Linux x86_64，Zig 0.16、Node 24：

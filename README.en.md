@@ -18,6 +18,18 @@ Open http://localhost:28130/ . Samples every 15 seconds by default, retains 8640
 all parameters are integer seconds, interval 1 to 86400, retention at least one interval,
 ring buffer capped at 86401 points. Ctrl+C stops and clears history; history lives in memory only.
 
+## Docker
+
+```sh
+docker run -d --name waywatch \
+  -p 127.0.0.1:28130:28130 \
+  -v /sys/fs/cgroup:/sys/fs/cgroup:ro \
+  ghcr.io/ctxinf/waywatch:latest
+```
+
+The image listens on 0.0.0.0 inside the container; the port mapping above exposes it on the host loopback only.
+Extra flags go after the image name, e.g. `--interval 5`.
+
 ## Build
 
 Linux x86_64, Zig 0.16, Node 24:

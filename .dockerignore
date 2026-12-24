@@ -1,0 +1,10 @@
+.git
+.github
+node_modules
+dist
+docs
+waywatch
+.zig-cache
+zig-cache
+zig-out
+__pycache__

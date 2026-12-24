@@ -167,17 +167,30 @@ fn handle(fd: c_int) !void {
     const mime: []const u8 = if (api) "application/json" else if (js) "text/javascript" else "text/html";
     if (send(fd, try std.fmt.bufPrint(&buf, "HTTP/1.1 200 OK\r\nContent-Type: {s}; charset=utf-8\r\nContent-Length: {d}\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n", .{ mime, body.len }))) _ = send(fd, body);
 }
+fn parseHost(s: []const u8) !u32 {
+    var addr: u32 = 0;
+    var parts = std.mem.splitScalar(u8, s, '.');
+    var n: u32 = 0;
+    while (parts.next()) |part| {
+        if (n == 4) return error.InvalidHost;
+        addr = (addr << 8) | (std.fmt.parseInt(u8, part, 10) catch return error.InvalidHost);
+        n += 1;
+    }
+    if (n != 4) return error.InvalidHost;
+    return addr;
+}
 pub fn main(init: std.process.Init.Minimal) !void {
     var args = init.args.iterate();
     _ = args.skip();
     var port: u16 = 28130;
+    var host: u32 = 0x7f000001;
     while (args.next()) |arg| {
         if (std.mem.eql(u8, arg, "--help")) {
-            std.debug.print("waywatch [--interval seconds] [--history seconds] [--port port] [--cgroup directory]\n", .{});
+            std.debug.print("waywatch [--interval seconds] [--history seconds] [--port port] [--host ipv4] [--cgroup directory]\n", .{});
             return;
         }
         const v = args.next() orelse return error.MissingValue;
-        if (std.mem.eql(u8, arg, "--cgroup")) path = v.ptr else if (std.mem.eql(u8, arg, "--port")) port = try std.fmt.parseInt(u16, v, 10) else if (std.mem.eql(u8, arg, "--interval")) interval = try std.fmt.parseInt(u32, v, 10) else if (std.mem.eql(u8, arg, "--history")) history = try std.fmt.parseInt(u32, v, 10) else return error.UnknownOption;
+        if (std.mem.eql(u8, arg, "--cgroup")) path = v.ptr else if (std.mem.eql(u8, arg, "--host")) host = try parseHost(v) else if (std.mem.eql(u8, arg, "--port")) port = try std.fmt.parseInt(u16, v, 10) else if (std.mem.eql(u8, arg, "--interval")) interval = try std.fmt.parseInt(u32, v, 10) else if (std.mem.eql(u8, arg, "--history")) history = try std.fmt.parseInt(u32, v, 10) else return error.UnknownOption;
     }
     if (port == 0 or interval == 0 or interval > 86400 or history < interval or history / interval > 86400) return error.InvalidRange;
     ring = try alloc.alloc(Sample, history / interval + 1);
@@ -188,7 +201,7 @@ pub fn main(init: std.process.Init.Minimal) !void {
     var addr = std.mem.zeroes(c.sockaddr_in);
     addr.sin_family = c.AF_INET;
     addr.sin_port = std.mem.nativeToBig(u16, port);
-    addr.sin_addr.s_addr = std.mem.nativeToBig(u32, 0x7f000001);
+    addr.sin_addr.s_addr = std.mem.nativeToBig(u32, host);
     if (c.bind(server, @ptrCast(&addr), @sizeOf(c.sockaddr_in)) != 0 or c.listen(server, 16) != 0) return error.Listen;
     var thread: c.pthread_t = undefined;
     if (c.pthread_create(&thread, null, collect, null) != 0) return error.Thread;
