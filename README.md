@@ -1,7 +1,9 @@
 # Waywatch
 
+[English](README.en.md)
+
 Waydroid 容器的本机资源监控：采样 cgroup v2，在浏览器里看 CPU、内存、I/O 与任务数曲线。
-单文件 Zig 程序，前端内嵌，只监听 127.0.0.1。
+单文件 Zig 程序，前端内嵌，只监听 127.0.0.1。界面支持中文与 English。
 
 ![Waywatch dashboard](docs/img/dashboard.webp)
 
