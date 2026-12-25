@@ -42,11 +42,14 @@ services:
     ports:
       - "127.0.0.1:28130:28130"
     volumes:
-      - /sys/fs/cgroup/lxc.payload.waydroid:/sys/fs/cgroup/lxc.payload.waydroid:ro
-    # command: ["--interval", "5"]
+      - /sys/fs/cgroup/lxc.payload.waydroid:/waydroid-cgroup:ro
+    command: ["--cgroup", "/waydroid-cgroup"]
+    # command: ["--cgroup", "/waydroid-cgroup", "--interval", "5"]
 ```
 
-只只读挂 Waydroid 自己的 cgroup，不挂整个 /sys/fs/cgroup。镜像内监听 0.0.0.0，
+只只读挂 Waydroid 自己的 cgroup 到容器内 /waydroid-cgroup，不挂整个 /sys/fs/cgroup
+（挂到容器内 /sys/fs/cgroup/ 下会失败：该路径在容器里是只读挂载，建不了挂载点目录）。
+镜像内监听 0.0.0.0，
 端口映射只暴露到宿主机回环。首次 `docker compose up` 前先启动一次 Waydroid 让目录存在；
 Waydroid 重启后需重启本容器——bind mount 钉住旧 cgroup 的 inode，新建的 cgroup 不会自动跟上。
 
