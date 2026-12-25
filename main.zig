@@ -205,7 +205,7 @@ pub fn main(init: std.process.Init.Minimal) !void {
     if (c.bind(server, @ptrCast(&addr), @sizeOf(c.sockaddr_in)) != 0 or c.listen(server, 16) != 0) return error.Listen;
     var thread: c.pthread_t = undefined;
     if (c.pthread_create(&thread, null, collect, null) != 0) return error.Thread;
-    std.debug.print("http://localhost:{d}/\n", .{port});
+    std.debug.print("http://{d}.{d}.{d}.{d}:{d}/\n", .{ host >> 24, (host >> 16) & 0xff, (host >> 8) & 0xff, host & 0xff, port });
     while (true) {
         const fd = c.accept(server, null, null);
         if (fd >= 0) handle(fd) catch |err| std.log.warn("{}", .{err});
