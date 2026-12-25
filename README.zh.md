@@ -9,11 +9,13 @@ Waydroid 容器的本机资源监控：采样 cgroup v2，绘制 CPU、内存、
 
 ## 安装
 
-从 [Releases](https://github.com/ctxinf/waywatch/releases) 下载 Linux x86_64 二进制：
+下载最新 Linux x86_64 二进制：
 
 ```sh
-tar xzf waywatch-v0.1.2-linux-x86_64.tar.gz
+wget -qO- https://github.com/ctxinf/waywatch/releases/latest/download/waywatch-linux-x86_64.tar.gz | tar xz
 ```
+
+带版本号的包与校验和在 [Releases](https://github.com/ctxinf/waywatch/releases) 页。
 
 或用 Docker 镜像 `ghcr.io/ctxinf/waywatch:latest`（见 [Docker](#docker)），
 或从源码构建（见 [构建](#构建)）。

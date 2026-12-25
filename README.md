@@ -9,11 +9,13 @@ Single-file Zig program
 
 ## Installation
 
-Download the Linux x86_64 binary from [Releases](https://github.com/ctxinf/waywatch/releases):
+Download the latest Linux x86_64 binary:
 
 ```sh
-tar xzf waywatch-v0.1.2-linux-x86_64.tar.gz
+wget -qO- https://github.com/ctxinf/waywatch/releases/latest/download/waywatch-linux-x86_64.tar.gz | tar xz
 ```
+
+Versioned tarballs and checksums are on the [Releases](https://github.com/ctxinf/waywatch/releases) page.
 
 Or use the Docker image `ghcr.io/ctxinf/waywatch:latest` (see [Docker](#docker)),
 or build from source (see [Build](#build)).
