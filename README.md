@@ -42,18 +42,17 @@ services:
     ports:
       - "127.0.0.1:28130:28130"
     volumes:
-      - /sys/fs/cgroup/lxc.payload.waydroid:/waydroid-cgroup:ro
-    command: ["--host", "0.0.0.0", "--cgroup", "/waydroid-cgroup"]
-    # command: ["--host", "0.0.0.0", "--cgroup", "/waydroid-cgroup", "--interval", "5"]
+      - /sys/fs/cgroup:/sys/fs/cgroup:ro
+    command: ["--host", "0.0.0.0"]
+    # command: ["--host", "0.0.0.0", "--interval", "5"]
 ```
 
-Only the Waydroid cgroup is mounted, read-only, at `/waydroid-cgroup` inside the container
-(mounting it under `/sys/fs/cgroup/` fails: that path is a read-only mount in the container,
-so the mountpoint cannot be created). The image listens on 0.0.0.0 inside the
+The cgroup hierarchy is mounted read-only; Waywatch only reads
+`/sys/fs/cgroup/lxc.payload.waydroid` in it. Do not bind-mount that subdirectory
+directly: Docker creates a missing bind source, which leaves an empty
+`lxc.payload.waydroid` cgroup behind and makes LXC start Waydroid as
+`lxc.payload.waydroid-1` instead. The image listens on 0.0.0.0 inside the
 container; the port mapping exposes it on the host loopback only.
-Start Waydroid once before the first `docker compose up` so the cgroup directory exists,
-and restart the container after Waydroid restarts — the bind mount pins the old cgroup
-inode, so a recreated container cgroup is not picked up on its own.
 
 ## Build
 
