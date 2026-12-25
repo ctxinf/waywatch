@@ -1,53 +1,63 @@
 # Waywatch
 
-[English](README.en.md)
+[English](README.md) | [中文](README.zh.md)
 
-Waydroid 容器的本机资源监控：采样 cgroup v2，在浏览器里看 CPU、内存、I/O 与任务数曲线。
-单文件 Zig 程序，前端内嵌，只监听 127.0.0.1。界面支持中文与 English。
+Local resource monitor for a Waydroid container: samples cgroup v2 and charts CPU, memory, I/O and task count in the browser.
+Single-file Zig program, frontend embedded, listens on 127.0.0.1 only. UI in English and Chinese.
 
 ![Waywatch dashboard](docs/img/dashboard.webp)
 
-## 运行
+## Run
 
 ```sh
 ./waywatch
 ./waywatch --interval 5 --history 21600 --port 28130
 ```
 
-打开 http://localhost:28130/ 。默认每 15 秒采样，保留 86400 秒（1 天）；参数均为整数秒，
-间隔 1 到 86400 秒，保留时长至少一个间隔，环形缓冲最多 86401 个点。
-Ctrl+C 停止并清空历史，历史只在内存中。
+Open http://localhost:28130/ . Samples every 15 seconds by default, retains 86400 seconds (1 day);
+all parameters are integer seconds, interval 1 to 86400, retention at least one interval,
+ring buffer capped at 86401 points. Ctrl+C stops and clears history; history lives in memory only.
 
 ## Docker
 
-```sh
-docker run -d --name waywatch \
-  -p 127.0.0.1:28130:28130 \
-  -v /sys/fs/cgroup:/sys/fs/cgroup:ro \
-  ghcr.io/ctxinf/waywatch:latest
+```yaml
+services:
+  waywatch:
+    image: ghcr.io/ctxinf/waywatch:latest
+    container_name: waywatch
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:28130:28130"
+    volumes:
+      - /sys/fs/cgroup/lxc.payload.waydroid:/sys/fs/cgroup/lxc.payload.waydroid:ro
+    # command: ["--interval", "5"]
 ```
 
-镜像内监听 0.0.0.0，靠上面的端口映射只暴露到宿主机回环；参数加在镜像名后，如 `--interval 5`。
+Only the Waydroid cgroup is mounted, read-only. The image listens on 0.0.0.0 inside the
+container; the port mapping exposes it on the host loopback only.
+Start Waydroid once before the first `docker compose up` so the cgroup directory exists,
+and restart the container after Waydroid restarts — the bind mount pins the old cgroup
+inode, so a recreated container cgroup is not picked up on its own.
 
-## 构建
+## Build
 
-Linux x86_64，Zig 0.16、Node 24：
+Linux x86_64, Zig 0.16, Node 24:
 
 ```sh
 npm ci && ./build.sh
 ```
 
-产物是单个可执行文件，运行时无需 Node 或前端文件。
+The result is a single executable; no Node or frontend files needed at runtime.
 
-## 说明
+## Notes
 
-- 默认只读 `/sys/fs/cgroup/lxc.payload.waydroid`，`--cgroup` 可指向其他 cgroup v2 目录。
-- 目录消失或 `populated` 为 0 时标为未启动；文件缺失时对应值留空。
-- 容器峰值来自 `memory.peak`，范围峰值来自所选时间窗口。
-- CPU 和 I/O 速率按相邻样本的累计差计算，首次采样、容器切换或计数器回退时留空；
-  I/O 汇总所有设备，含回环，可能重复计算底层磁盘流量。
-- 每次请求 `/api` 返回全部保留样本，大窗口配合短间隔会增加浏览器和服务端负担。
-- `python3 check.py` 用临时目录跑冒烟测试（本机端口 28131）。
+- Reads `/sys/fs/cgroup/lxc.payload.waydroid` by default; `--cgroup` points it at another cgroup v2 directory.
+- A missing directory or `populated` 0 means not started; missing files leave values blank.
+- Container peak comes from `memory.peak`; range peak from the selected time window.
+- CPU and I/O rates are diffs between adjacent samples, blank on first sample, container switch or counter rollback;
+  I/O sums all devices including loopback, so it may double-count underlying disk traffic.
+- Every `/api` request returns all retained samples; a large window with a short interval loads browser and server.
+- `python3 check.py` runs a smoke test against a temporary directory (local port 28131).
 
 ## License
 
