@@ -428,6 +428,19 @@ const STATE_META = {
   unknown: { labelKey: 'unknown', cls: 'status-unknown' },
 }
 
+function LanguagesIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="m5 8 6 6" />
+      <path d="m4 14 6-6 2-3" />
+      <path d="M2 5h12" />
+      <path d="M7 2h1" />
+      <path d="m22 22-5-10-5 10" />
+      <path d="M14 18h6" />
+    </svg>
+  )
+}
+
 function SunIcon() {
   return (
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -474,13 +487,23 @@ function App() {
   const [hover, setHover] = useState({ t: null, chart: null })
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
   const [, setLangTick] = useState(0)
+  const [langMenu, setLangMenu] = useState(false)
+  const langRef = useRef(null)
 
-  const toggleLang = () => {
-    lang = lang === 'zh' ? 'en' : 'zh'
+  const selectLang = next => {
+    lang = next
     try { localStorage.setItem('waywatch-lang', lang) } catch {}
     applyLang()
+    setLangMenu(false)
     setLangTick(n => n + 1)
   }
+
+  useEffect(() => {
+    if (!langMenu) return
+    const close = e => { if (!langRef.current?.contains(e.target)) setLangMenu(false) }
+    document.addEventListener('mousedown', close)
+    return () => document.removeEventListener('mousedown', close)
+  }, [langMenu])
 
   const toggleTheme = () => {
     setDark(prev => {
@@ -790,15 +813,36 @@ function App() {
               <span className="status-dot" />
               {statusInfo.label}
             </span>
-            <button
-              type="button"
-              className="icon-btn lang-btn"
-              onClick={toggleLang}
-              title={lang === 'zh' ? 'Switch to English' : '切换到中文'}
-              aria-label={lang === 'zh' ? 'Switch to English' : '切换到中文'}
-            >
-              {lang === 'zh' ? 'EN' : '中文'}
-            </button>
+            <div className="lang-wrap" ref={langRef}>
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={() => setLangMenu(open => !open)}
+                title="Language / 语言"
+                aria-label="Language / 语言"
+                aria-haspopup="menu"
+                aria-expanded={langMenu}
+              >
+                <LanguagesIcon />
+              </button>
+              {langMenu && (
+                <div className="lang-menu" role="menu">
+                  {[['en', 'English'], ['zh', '中文']].map(([code, label]) => (
+                    <button
+                      key={code}
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked={lang === code}
+                      className={`lang-item${lang === code ? ' active' : ''}`}
+                      onClick={() => selectLang(code)}
+                    >
+                      <span>{label}</span>
+                      {lang === code && <span className="lang-check">✓</span>}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
             <button
               type="button"
               className="icon-btn"

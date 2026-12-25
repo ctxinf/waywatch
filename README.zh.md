@@ -2,10 +2,21 @@
 
 [English](README.md) | [中文](README.zh.md)
 
-Waydroid 容器的本机资源监控：采样 cgroup v2，在浏览器里看 CPU、内存、I/O 与任务数曲线。
-单文件 Zig 程序，前端内嵌，只监听 127.0.0.1。界面支持中文与 English。
+Waydroid 容器的本机资源监控：采样 cgroup v2，绘制 CPU、内存、I/O 与任务数曲线。
+单文件 Zig 程序
 
 ![Waywatch dashboard](docs/img/dashboard.webp)
+
+## 安装
+
+从 [Releases](https://github.com/ctxinf/waywatch/releases) 下载 Linux x86_64 二进制：
+
+```sh
+tar xzf waywatch-v0.1.2-linux-x86_64.tar.gz
+```
+
+或用 Docker 镜像 `ghcr.io/ctxinf/waywatch:latest`（见 [Docker](#docker)），
+或从源码构建（见 [构建](#构建)）。
 
 ## 运行
 

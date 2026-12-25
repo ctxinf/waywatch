@@ -2,10 +2,21 @@
 
 [English](README.md) | [中文](README.zh.md)
 
-Local resource monitor for a Waydroid container: samples cgroup v2 and charts CPU, memory, I/O and task count in the browser.
-Single-file Zig program, frontend embedded, listens on 127.0.0.1 only. UI in English and Chinese.
+Local resource monitor for a Waydroid container: samples cgroup v2 and charts CPU, memory, I/O and task count.
+Single-file Zig program
 
 ![Waywatch dashboard](docs/img/dashboard.webp)
+
+## Installation
+
+Download the Linux x86_64 binary from [Releases](https://github.com/ctxinf/waywatch/releases):
+
+```sh
+tar xzf waywatch-v0.1.2-linux-x86_64.tar.gz
+```
+
+Or use the Docker image `ghcr.io/ctxinf/waywatch:latest` (see [Docker](#docker)),
+or build from source (see [Build](#build)).
 
 ## Run
 
