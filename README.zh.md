@@ -43,8 +43,8 @@ services:
       - "127.0.0.1:28130:28130"
     volumes:
       - /sys/fs/cgroup/lxc.payload.waydroid:/waydroid-cgroup:ro
-    command: ["--cgroup", "/waydroid-cgroup"]
-    # command: ["--cgroup", "/waydroid-cgroup", "--interval", "5"]
+    command: ["--host", "0.0.0.0", "--cgroup", "/waydroid-cgroup"]
+    # command: ["--host", "0.0.0.0", "--cgroup", "/waydroid-cgroup", "--interval", "5"]
 ```
 
 只只读挂 Waydroid 自己的 cgroup 到容器内 /waydroid-cgroup，不挂整个 /sys/fs/cgroup

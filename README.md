@@ -43,8 +43,8 @@ services:
       - "127.0.0.1:28130:28130"
     volumes:
       - /sys/fs/cgroup/lxc.payload.waydroid:/waydroid-cgroup:ro
-    command: ["--cgroup", "/waydroid-cgroup"]
-    # command: ["--cgroup", "/waydroid-cgroup", "--interval", "5"]
+    command: ["--host", "0.0.0.0", "--cgroup", "/waydroid-cgroup"]
+    # command: ["--host", "0.0.0.0", "--cgroup", "/waydroid-cgroup", "--interval", "5"]
 ```
 
 Only the Waydroid cgroup is mounted, read-only, at `/waydroid-cgroup` inside the container
